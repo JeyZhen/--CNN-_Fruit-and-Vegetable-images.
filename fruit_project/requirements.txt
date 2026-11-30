@@ -1,0 +1,12 @@
+# 占位版本：具体版本号待运行环境确定后锁定（python -m pip freeze > requirements.lock.txt）
+# Python 3.10（建议）
+torch
+torchvision
+numpy
+pandas
+matplotlib
+scikit-learn
+pillow
+# Web 应用框架：二选一，最终方案确定后删除另一个
+streamlit
+flask

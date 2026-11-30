@@ -1,0 +1,27 @@
+# 数据：原始数据集与候选库图片不入库，按 README 说明自行获取
+data/raw/*
+data/candidates/*
+data/train/*
+data/val/*
+data/test/*
+!data/**/.gitkeep
+
+# 模型权重
+models/*.pth
+models/*.pt
+models/*.onnx
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Demo 视频大文件（如需入库请改用手动添加）
+demo/*.mp4
