@@ -1,4 +1,5 @@
 # 数据：原始数据集与候选库图片不入库，按 README 说明自行获取
+data/_smoke_test/
 data/raw/*
 data/candidates/*
 data/train/*
