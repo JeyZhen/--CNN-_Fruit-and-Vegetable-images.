@@ -42,6 +42,17 @@ python notebooks/eval_compare.py --smoke
 - 成员A 已把测试集按 ImageFolder 结构放到 `data/test/<类别>/xxx.jpg`；
 - 队长已训练完权重，放在 `models/custom_cnn_best.pth` 与 `models/resnet18_best.pth`。
 
+推荐用一键脚本（自带前置检查，数据/权重没到位会直接报错退出，避免用随机权重跑出无效结果）：
+
+```bash
+python notebooks/run_formal_eval.py --dry-run   # 只检查数据与权重是否就绪
+python notebooks/run_formal_eval.py             # 检查通过后正式评测
+```
+
+一键脚本会校验：测试集类别数与 `--num-classes` 一致、每个类别非空、两个权重文件存在且非空；并自动读取 `outputs/eval/train_log.json`（若存在）。
+
+也可以直接调用评测脚本：
+
 ```bash
 python notebooks/eval_compare.py \
     --data-dir data/test \
@@ -102,6 +113,6 @@ python notebooks/eval_compare.py --smoke --train-log outputs/eval/train_log.json
 
 ## 7. 环境要求
 
-- Python 3.10 / 3.11（PyTorch 暂不支持 3.14，建议用 3.10）；
-- 依赖见根目录 `requirements.txt`：torch、torchvision、numpy、scikit-learn、matplotlib、pillow；
+- Python 3.13.7（Windows）；
+- 依赖见根目录 `requirements.txt`（已锁定版本）：torch 2.15.0（CPU）、torchvision 0.29.2、numpy 2.3.4、pandas 2.3.3、matplotlib 3.10.7、scikit-learn 1.6.1、pillow 12.0.0、streamlit 1.68.0；
 - 安装：`pip install -r requirements.txt`。

@@ -322,8 +322,10 @@ def main():
 
     # ---- 构建并加载模型 ----
     def setup(name: str, weights_path: str) -> tuple:
-        model = build_model(name, num_classes=num_classes, pretrained=not args.smoke)
         wp = PROJECT_ROOT / weights_path
+        # 有本地权重时无需下载 ImageNet 预训练权重（加载后会整体覆盖）
+        use_pretrained = (not args.smoke) and (not wp.exists())
+        model = build_model(name, num_classes=num_classes, pretrained=use_pretrained)
         if args.smoke:
             print(f"[smoke] {name}: 使用随机初始化权重（不加载 {wp.name}）")
         elif wp.exists():
