@@ -23,10 +23,16 @@ st.title("基于 CNN 的果蔬识别系统")
 st.caption("自定义 CNN / ResNet18 对比 · 低置信度拒识 · 相似图检索")
 
 # ---------- 侧边栏：参数 ----------
+# 各模型标定阈值（由 notebooks/threshold_sweep.py 实验得出，特征空间尺度不同需分开标定）
+CALIBRATED = {
+    "cnn": {"conf": 0.50, "sim": 0.80},
+    "resnet18": {"conf": 0.70, "sim": 0.95},
+}
 with st.sidebar:
     st.header("拒识参数（双信号）")
-    threshold = st.slider("置信度阈值", 0.50, 0.95, 0.70, 0.05)
-    sim_threshold = st.slider("特征相似度阈值", 0.80, 1.00, 0.95, 0.01)
+    use_calibrated = st.checkbox("使用标定阈值（每模型独立，推荐）", value=True)
+    threshold = st.slider("置信度阈值（统一）", 0.50, 0.95, 0.70, 0.05, disabled=use_calibrated)
+    sim_threshold = st.slider("特征相似度阈值（统一）", 0.60, 1.00, 0.95, 0.01, disabled=use_calibrated)
     show_retrieval = st.toggle("显示相似图检索", value=True)
     st.divider()
     st.header("支持的类别")
@@ -82,7 +88,11 @@ if uploaded:
         if predictors:
             cols = st.columns(len(predictors))
             for col, (name, predictor) in zip(cols, predictors.items()):
-                result = predictor.predict(image, threshold=threshold, sim_threshold=sim_threshold)
+                if use_calibrated:
+                    ct, st_ = CALIBRATED[name]["conf"], CALIBRATED[name]["sim"]
+                else:
+                    ct, st_ = threshold, sim_threshold
+                result = predictor.predict(image, threshold=ct, sim_threshold=st_)
                 title = "自定义 CNN" if name == "cnn" else "ResNet18"
                 with col:
                     st.subheader(title)

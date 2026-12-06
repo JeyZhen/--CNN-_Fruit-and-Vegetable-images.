@@ -1,6 +1,7 @@
-# 数据：原始数据集不入库；预处理后的 train/val/test/candidates 入库共享
+# 数据：原始数据集不入库；预处理后的 224×224 JPEG 图片入库共享
 data/_smoke_test/
 data/raw/*
+data/raw_new/*
 !data/**/.gitkeep
 
 # 模型权重

@@ -47,11 +47,26 @@ class RandomBackground:
             return img
         arr = np.array(img.convert("RGB"))
         mask = (arr > self.white_thresh).all(axis=2)  # 近白像素视为背景
-        mode = _random.choice(["color", "noise", "gradient"])
+        mode = _random.choice(["color", "noise", "gradient", "offwhite", "checker"])
         if mode == "color":
             bg = np.full_like(arr, [_random.randint(0, 255) for _ in range(3)])
         elif mode == "noise":
             bg = np.random.randint(0, 256, arr.shape, dtype=np.uint8)
+        elif mode == "offwhite":
+            # 近白/浅灰背景（模拟网图的非纯白底），带轻微噪点
+            base = _random.randint(225, 252)
+            tint = np.array([_random.randint(-8, 8) for _ in range(3)])
+            bg = np.clip(base + tint, 0, 255).astype(np.uint8) * np.ones_like(arr)
+            bg = np.clip(bg + np.random.randint(-6, 7, arr.shape), 0, 255).astype(np.uint8)
+        elif mode == "checker":
+            # 棋盘格背景（网上"白底水果图"大量是透明 PNG 截图，背景是棋盘格）
+            h, w = mask.shape
+            cell = _random.randint(6, 16)
+            light, dark = _random.randint(225, 255), _random.randint(170, 215)
+            yy, xx = np.mgrid[0:h, 0:w]
+            cb = ((yy // cell + xx // cell) % 2).astype(np.uint8)
+            bg = (cb[..., None] * light + (1 - cb[..., None]) * dark).astype(np.uint8)
+            bg = np.repeat(bg, 3, axis=2) if bg.ndim == 2 else bg
         else:
             h, w = mask.shape
             c1 = np.array([_random.randint(0, 255) for _ in range(3)])
@@ -63,17 +78,22 @@ class RandomBackground:
         return Image.fromarray(arr)
 
 
-def get_loaders(batch_size, img_size):
-    train_tf = transforms.Compose([
-        transforms.Resize((img_size, img_size)),
-        RandomBackground(p=0.8),
+def get_loaders(batch_size, img_size, bg_aug_p=0.0):
+    train_list = [
+        # 随机缩放裁剪：水果在画面中的大小/位置随机变化
+        transforms.RandomResizedCrop(img_size, scale=(0.45, 1.0), ratio=(0.85, 1.15)),
+    ]
+    if bg_aug_p > 0:  # 仅白底数据集（Fruits-360）需要换背景
+        train_list.append(RandomBackground(p=bg_aug_p))
+    train_list += [
         transforms.RandomHorizontalFlip(),
         transforms.RandomRotation(15),
         transforms.ColorJitter(brightness=0.3, contrast=0.3, saturation=0.2),
         transforms.RandomApply([transforms.GaussianBlur(3)], p=0.2),
         transforms.ToTensor(),
         transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),
-    ])
+    ]
+    train_tf = transforms.Compose(train_list)
     val_tf = transforms.Compose([
         transforms.Resize((img_size, img_size)),
         transforms.ToTensor(),
