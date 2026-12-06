@@ -65,14 +65,48 @@ fruit_project/
 pip install -r requirements.txt
 ```
 
-## 6. 数据集准备
+## 6. 数据集准备（成员 A 负责）
 
-1. 从 Kaggle 或 GitHub 下载 Fruits-360 数据集，解压到 `data/raw/`（该目录不入库）。
-2. 按类别筛选约 15 类视觉差异较明显的果蔬，做均衡裁剪。
-3. 按约 8:1:1 划分到 `data/train/`、`data/val/`、`data/test/`，每类一个子文件夹。
-4. 从训练集中抽取部分图片构建 `data/candidates/` 作为相似图检索候选库。
+### 6.1 下载原始数据
 
-> 数据集来源、许可证与版权归原作者所有；本仓库不包含原始数据集，请按上述方式自行获取。
+从 Fruits-360 的 GitHub 镜像免登录下载，解压后保证目录为 `data/raw/Training/<类别>/` 与 `data/raw/Test/<类别>/` 的标准布局：
+
+- 镜像仓库：https://github.com/Horea94/Fruit-Images-Dataset （数据集许可证 CC BY-SA 4.0，版权归原作者）
+- 解压到 `data/raw/`（该目录已被 `.gitignore` 排除，不入库）
+
+> 数据版权归原作者所有，本仓库不包含原始图像，仅提供处理脚本与统计结果。
+
+### 6.2 选定的 15 个类别
+
+类别清单见 `data/classes.txt`（**行号即标签，全队共享契约，勿单独改动**）：
+
+`Apple Granny Smith, Banana, Blueberry, Cherry 1, Grape Blue, Kiwi, Lemon, Mango, Orange, Peach, Pear, Pineapple, Raspberry, Strawberry, Watermelon`
+
+### 6.3 一键筛选、划分与预处理
+
+在 `fruit_project/` 目录下运行：
+
+```bash
+# 筛选 15 类 → 每类上限 600 张 → 8:1:1 划分 → resize 224×224 → 构建候选库 → 产出清单
+python notebooks/01_data_prepare.py
+
+# 生成类别分布图、样本拼图、统计表（用于报告与汇报）
+python notebooks/02_data_viz.py
+```
+
+脚本默认参数（均可通过命令行调整）：每类上限 600、划分 8:1:1、随机种子 42、resize 224×224、每类候选库 20 张。预期产出：训练 480/验证 60/测试 60（每类），候选库每类 20 张。
+
+### 6.4 划分产物
+
+| 产物 | 路径 | 说明 |
+|---|---|---|
+| 划分后的图像 | `data/train/`、`data/val/`、`data/test/` | 每类一个子文件夹，可直接被 `ImageFolder` 读取 |
+| 检索候选库 | `data/candidates/` | 取自训练集，不使用测试集 |
+| 划分清单 | `outputs/data_split_manifest.json` | 每张图归属哪个 split，可逐张追溯 |
+| 统计汇总 | `outputs/data_split_summary.csv` | 每类各 split 数量 |
+| 可视化 | `outputs/class_distribution.png`、`outputs/sample_grid.png` | 报告/汇报配图 |
+
+> 若 `data/train` 等目录已存在，`01_data_prepare.py` 会拒绝覆盖以防误删；确认重跑请加 `--overwrite`。详见 `docs/02_数据准备与预处理.md`。
 
 ## 7. 运行方法
 
