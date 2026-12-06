@@ -1,0 +1,16 @@
+﻿class,chinese,train,val,test,candidates
+apple,苹果,320,80,80,25
+banana,香蕉,320,80,80,25
+orange,橙子,320,80,80,25
+lemon,柠檬,320,80,80,25
+strawberry,草莓,320,80,80,25
+grape,葡萄,320,80,80,25
+kiwi,猕猴桃,320,80,80,25
+mango,芒果,320,80,80,25
+peach,桃子,320,80,80,25
+pineapple,菠萝,320,80,80,25
+cherry,樱桃,320,80,80,25
+cantaloupe,哈密瓜,320,80,80,25
+tomato,番茄,320,80,80,25
+avocado,牛油果,320,80,80,25
+pomegranate,石榴,320,80,80,25
