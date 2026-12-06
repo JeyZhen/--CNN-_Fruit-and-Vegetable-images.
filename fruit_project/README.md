@@ -24,7 +24,7 @@
 
 ## 3. 技术方案
 
-- **数据集**：Fruits-360（来源 Kaggle / GitHub，许可证 CC BY-SA 4.0），从中筛选约 15 类构建均衡子集，每类训练约 300～500 张、测试约 80～100 张
+- **数据集**：Fruits-360（来源 Kaggle / GitHub，许可证 CC BY-SA 4.0），从中筛选 15 类构建均衡子集，每类上限 600 张，按 8:1:1 划分为训练/验证/测试（每类 480 / 60 / 60）
 - **模型**：
   - 模型 A：自定义轻量 CNN（3 个卷积块 + 256 维全连接层，取该层输出作为检索特征）
   - 模型 B：ResNet18 迁移学习（PyTorch 官方预训练权重，最后一层改为 15 类）
@@ -55,8 +55,8 @@ fruit_project/
 
 ## 5. 环境配置
 
-- **Python 版本**：【待填，建议 3.10】
-- **深度学习框架**：PyTorch 【版本待填】、torchvision 【版本待填】
+- **Python 版本**：3.13.7
+- **深度学习框架**：PyTorch 2.15.0（CPU 版）、torchvision 0.29.2（CPU 版）
 - **其他主要依赖**：numpy、pandas、matplotlib、scikit-learn、pillow、【Streamlit / Flask 待定】
 
 安装依赖：
