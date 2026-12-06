@@ -93,14 +93,20 @@ def resize_and_save(src: Path, dst: Path, size: int) -> None:
 
 
 def ensure_clean_dir(path: Path, overwrite: bool) -> None:
+    """清理输出目录，但保留 .gitkeep（仓库已跟踪的占位文件，删除会造成无关 diff）。"""
     if path.exists():
-        if any(path.iterdir()):
+        contents = [p for p in path.iterdir() if p.name != ".gitkeep"]
+        if contents:
             if not overwrite:
                 sys.exit(
                     f"[错误] 目标目录非空：{path}\n"
                     f"       为避免覆盖已有数据，请加 --overwrite 确认重跑，或先手动清理。"
                 )
-            shutil.rmtree(path)
+            for p in contents:
+                if p.is_dir():
+                    shutil.rmtree(p)
+                else:
+                    p.unlink()
     path.mkdir(parents=True, exist_ok=True)
 
 
