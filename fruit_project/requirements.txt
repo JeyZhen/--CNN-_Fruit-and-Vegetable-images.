@@ -1,4 +1,11 @@
-# 锁定版本（Python 3.13.7 / Windows / CPU 版 PyTorch）
+# 已锁定版本（2026-12-06 实测通过）
+# Python 3.13.7 / Windows / CPU 版 PyTorch
+# 复现命令：
+#   python -m venv .venv && .venv\Scripts\activate
+#   pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple --trusted-host pypi.tuna.tsinghua.edu.cn
+# 说明：默认 PyPI 会下到含 CUDA 的 torch 大包（~2.5GB，但在 CPU 上也能跑）。
+#       想要 120MB 的纯 CPU 轮子，把 torch 单独从阿里云 CPU 镜像装：
+#       pip install https://mirrors.aliyun.com/pytorch-wheels/cpu/torch-2.15.0%2Bcpu-cp313-cp313-win_amd64.whl
 torch==2.15.0
 torchvision==0.29.2
 streamlit==1.68.0
@@ -7,3 +14,5 @@ pandas==2.3.3
 matplotlib==3.10.7
 scikit-learn==1.6.1
 pillow==12.0.0
+# flask （备选 Web 框架；当前方案用 streamlit，需要时取消注释）
+# flask
