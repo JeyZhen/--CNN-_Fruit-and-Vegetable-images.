@@ -1,4 +1,4 @@
-# 基于CNN的果蔬识别系统——带低置信度拒识与相似图检索
+# 基于CNN的果蔬识别系统——带双信号拒识与相似图检索
 
 ## 1. 项目简介
 
@@ -35,22 +35,23 @@
 
 ## 4. 项目结构
 
-```
-fruit_project/
-├── README.md              # 本文件
-├── requirements.txt       # 依赖清单
-├── app/                   # 应用入口与界面代码
-├── models/                # 模型定义、权重加载代码与训练产物
-├── notebooks/             # 数据探索、训练与实验分析
-├── data/                  # 数据目录（原始数据不入库，仅提供获取说明）
-│   ├── raw/               # 真实场景原始数据（已 gitignore）
-│   ├── train/             # 训练集，按类别分子文件夹
-│   ├── val/               # 验证集（选权重 + 定拒识阈值）
-│   ├── test/              # 测试集（仅最终评价，不参与调参）
-│   └── candidates/        # 相似图检索候选库（取自训练集，不使用测试集）
-├── outputs/               # 结果图、混淆矩阵、阈值曲线、测试结果
-├── docs/                  # 报告、流程图、分工表
-└── demo/                  # Demo 视频或视频链接说明
+```text
+-CNN-/
+├── README.md                  # 项目说明，位于仓库根目录
+└── fruit_project/
+    ├── requirements.txt       # 依赖清单
+    ├── app/                   # 应用入口与界面代码
+    ├── models/                # 模型定义、权重加载代码与训练产物
+    ├── notebooks/             # 数据处理、训练与实验分析
+    ├── data/                  # 预处理图片与检索特征入库，原始数据不入库
+    │   ├── raw_new/           # 真实场景原始数据（已 gitignore）
+    │   ├── train/             # 训练集，按类别分子文件夹
+    │   ├── val/               # 验证集（选权重 + 定拒识阈值）
+    │   ├── test/              # 测试集（仅最终评价，不参与调参）
+    │   └── candidates/        # 相似图检索候选库（取自训练集，不使用测试集）
+    ├── outputs/               # 结果图、混淆矩阵、阈值曲线、测试结果
+    ├── docs/                  # 报告、流程图、分工表
+    └── demo/                  # Demo 视频或视频链接说明
 ```
 
 数据划分原则：`test/` 只用于最终性能评价，不参与训练、阈值调优和候选库构建。
@@ -61,9 +62,10 @@ fruit_project/
 - **深度学习框架**：PyTorch 2.15.0+cpu、torchvision 0.29.2+cpu
 - **其他主要依赖**：numpy 2.3.4、pandas 2.3.3、matplotlib 3.10.7、scikit-learn 1.6.1、pillow 12.0.0、Streamlit 1.68.0
 
-安装依赖：
+安装依赖（以下命令均在 `fruit_project/` 目录下执行）：
 
 ```bash
+cd fruit_project
 pip install -r requirements.txt
 ```
 
@@ -81,7 +83,7 @@ data/raw_new/Fruits_Vegetables/
 └── test/<类别>/
 ```
 
-原始图片不入库；划分后的图片统一压缩为 **224×224、RGB、JPEG quality=90** 后入库共享，组员克隆仓库即可直接运行评估和应用。
+原始图片不入库；划分后的图片统一压缩为 **224×224、RGB、JPEG quality=90** 后入库共享。预处理图片和检索特征已入库；组员克隆仓库后，放入模型权重即可运行评估和应用。
 
 ### 6.2 当前支持的 15 类
 
@@ -104,6 +106,8 @@ python notebooks/build_candidates.py
 实际规模：**训练 1011 张、验证 255 张、测试 149 张、候选库 225 张，合计 1640 张**（预处理后统一 224×224 JPEG）。各类数量略有差异（训练集每类 54～79 张），精确统计见 `docs/data_split.csv`。测试集只用于最终评价，不参与训练、阈值调优和候选库构建。
 
 ## 7. 运行方法
+
+以下命令均在 `fruit_project/` 目录下执行：
 
 ```bash
 # 1. 安装依赖
@@ -133,21 +137,49 @@ streamlit run app/app.py
 - `models/custom_cnn_best.pth`
 - `models/resnet18_best.pth`
 
+> 模型权重文件未上传 GitHub。演示或评估前，需将组长提供的两个权重文件放入 `models/` 目录；也可以按照上述训练命令自行重新训练。
+
 ## 8. 效果展示
 
-【待补充：应用界面截图、识别结果截图、拒识状态截图、相似图检索截图】
+### 8.1 测试集结果
+
+| 模型 | 测试集准确率 | 宏平均 F1 |
+|---|---:|---:|
+| CNN | 81.21% | 81.33% |
+| ResNet18 | 91.95% | 91.89% |
+
+测试集为真实场景图片，共 149 张。详细结果见 `outputs/` 中的混淆矩阵、评估指标和训练日志。
+
+### 8.2 系统截图
+
+#### 应用首页
+
+![果蔬识别系统应用首页](fruit_project/docs/screenshots/app_home.png)
+
+#### 双模型识别结果
+
+![CNN 与 ResNet18 双模型识别结果](fruit_project/docs/screenshots/app_prediction.png)
+
+#### 拒识状态
+
+![双信号拒识状态](fruit_project/docs/screenshots/app_reject.png)
+
+【待补充：相似图检索结果截图】
 
 ## 9. 项目成员与分工
 
 | 成员 | 负责内容 | 主要交付物 |
 |---|---|---|
-| 韦圳杰 | 总体方案与技术路线、自定义 CNN 实现与训练、消融实验主导、应用集成、代码合并与运行环境、报告统稿、Demo 与 PPT、现场主汇报 | 总体流程图、自定义 CNN 代码与权重、消融实验三组结果、应用集成代码、报告统稿、Demo 视频、PPT |
+| 韦圳杰 | 总体方案与技术路线、CNN 实现与训练、应用集成、代码合并与运行环境、报告统稿、Demo 与 PPT、现场主汇报 | 总体流程图、CNN 代码与权重、应用集成代码、实验结果、报告统稿、Demo 视频、PPT |
 | 罗家梁 | 数据构建与预处理 | 15 类均衡数据集、数据划分清单、类别分布图、样本图、候选图库说明 |
 | 邓城森 | 迁移学习与模型对比 | ResNet18 微调代码与权重、模型对比表、两组混淆矩阵、分歧样本案例 |
 | 邓沿鑫 | 拒识分析、相似检索与测试文档 | 阈值曲线与关键点表、相似检索代码与案例、高置信错误案例、功能测试记录 |
 
 ## 10. 参考来源与致谢
 
-- 数据集：Kaggle **Fruits and Vegetables Image Recognition Dataset**（https://www.kaggle.com/datasets/kritikseth/fruit-and-vegetable-image-recognition ），许可证 **CC0 1.0（Public Domain）**；原始图片不入库，仅共享预处理后的划分结果
+- 数据集：Kaggle **Fruits and Vegetables Image Recognition Dataset**
+  - 原始数据集页面：[kritikseth/fruit-and-vegetable-image-recognition](https://www.kaggle.com/datasets/kritikseth/fruit-and-vegetable-image-recognition)，许可证 **CC0 1.0（Public Domain）**
+  - 本项目下载镜像：[tirthdavariya/fruit-and-vegetable-image-dataset-zip-file](https://www.kaggle.com/datasets/tirthdavariya/fruit-and-vegetable-image-dataset-zip-file)，其 License 栏标注为 [MIT License](https://www.mit.edu/~amini/LICENSE.md)
+  - 原始图片不入库，仅共享本项目筛选、划分和压缩后的子集
 - 预训练模型：PyTorch 官方 torchvision 提供的 ResNet18 预训练权重，许可证见 torchvision 官方说明
 - 本组实际完成：真实场景数据筛选与划分、自定义 CNN 设计与训练、ResNet18 微调与对比、双信号拒识阈值实验、双模型相似图检索、Streamlit 应用开发与集成
