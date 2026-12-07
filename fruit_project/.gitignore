@@ -4,6 +4,9 @@ data/raw/*
 data/raw_new/*
 !data/**/.gitkeep
 
+# 评测自检产物（正式结果在 outputs/eval/）
+outputs/_smoke/
+
 # 模型权重
 models/*.pth
 models/*.pt

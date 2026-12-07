@@ -2,9 +2,8 @@
 """成员B：正式评测一键脚本（数据 / 权重到位后直接运行）。
 
 与 eval_compare.py 的区别：
-- 启动前做前置检查：测试集、类别数、各模型权重、训练日志，缺失直接报错退出，
-  避免"权重缺失时悄悄用随机初始化跑出无效结果"；
-- 自动发现 outputs/eval/train_log.json（存在则填入训练耗时）；
+- 启动前做前置检查：测试集类别与 models/class_names.json 是否一致、各模型权重、
+  训练日志，缺失直接报错退出，避免"权重缺失时悄悄用随机初始化跑出无效结果"；
 - 评测结束后校验 8 个产物是否齐全，并打印核心指标。
 
 用法
@@ -17,7 +16,7 @@
 
     # 3) 自定义路径
     python notebooks/run_formal_eval.py \
-        --data-dir data/test --num-classes 15 \
+        --data-dir data/test \
         --cnn-weights models/custom_cnn_best.pth \
         --resnet-weights models/resnet18_best.pth \
         --output-dir outputs/eval
@@ -49,14 +48,14 @@ ARTIFACTS = [
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="CNN vs ResNet18 正式评测（前置检查 + 一键运行）")
     p.add_argument("--data-dir", type=str, default="data/test", help="测试集目录（ImageFolder 结构）")
-    p.add_argument("--num-classes", type=int, default=15, help="期望类别数")
     p.add_argument("--cnn-weights", type=str, default="models/custom_cnn_best.pth")
     p.add_argument("--resnet-weights", type=str, default="models/resnet18_best.pth")
     p.add_argument("--output-dir", type=str, default="outputs/eval")
     p.add_argument("--batch-size", type=int, default=32)
     p.add_argument("--device", type=str, default="auto", choices=["auto", "cpu", "cuda"])
-    p.add_argument("--train-log", type=str, default=None,
-                   help="训练日志 JSON；缺省时自动使用 <output-dir>/train_log.json（若存在）")
+    p.add_argument("--cnn-train-log", type=str, default="outputs/train_log_cnn.csv",
+                   help="train.py 产出的训练日志（CSV），用于填入训练耗时")
+    p.add_argument("--resnet-train-log", type=str, default="outputs/train_log_resnet18.csv")
     p.add_argument("--dry-run", action="store_true", help="只做前置检查，不运行评测")
     return p.parse_args()
 
@@ -80,12 +79,19 @@ def preflight(args: argparse.Namespace) -> dict | None:
         if not class_dirs:
             errors.append(f"测试集目录下没有类别子目录: {data_dir}（应为 {args.data_dir}/<类别>/xxx.jpg）")
 
+    class_names = json.loads((PROJECT_ROOT / "models" / "class_names.json").read_text(encoding="utf-8"))
+
     class_counts = {d.name: count_images(d) for d in class_dirs}
-    if class_dirs and len(class_dirs) != args.num_classes:
-        errors.append(
-            f"类别数不一致: 目录中有 {len(class_dirs)} 类，脚本期望 {args.num_classes} 类。"
-            f"实际类别: {[d.name for d in class_dirs]}"
-        )
+    if class_dirs:
+        if sorted(class_counts) != sorted(class_names):
+            errors.append(
+                f"测试集类别与 models/class_names.json 不一致。\n"
+                f"    目录: {sorted(class_counts)}\n"
+                f"    清单: {sorted(class_names)}"
+            )
+        elif [d.name for d in class_dirs] != class_names:
+            warnings.append("测试集类别顺序与 class_names.json 不同；ImageFolder 会按目录名排序，"
+                            "如与训练时一致则无影响")
     empty = [name for name, n in class_counts.items() if n == 0]
     if empty:
         errors.append(f"以下类别没有任何图片: {empty}")
@@ -99,18 +105,12 @@ def preflight(args: argparse.Namespace) -> dict | None:
         elif wp.stat().st_size == 0:
             errors.append(f"{tag} 权重为空文件: {wp}")
 
-    # ---- 训练日志（可选，不阻塞） ----
-    train_log = None
-    if args.train_log:
-        tl = (PROJECT_ROOT / args.train_log).resolve()
-        if tl.exists():
-            train_log = tl
-        else:
-            errors.append(f"指定的训练日志不存在: {tl}")
-    else:
-        auto_tl = (PROJECT_ROOT / args.output_dir / "train_log.json").resolve()
-        if auto_tl.exists():
-            train_log = auto_tl
+    # ---- 训练日志（可选，不阻塞；用于对比表训练耗时） ----
+    cnn_log = (PROJECT_ROOT / args.cnn_train_log).resolve()
+    res_log = (PROJECT_ROOT / args.resnet_train_log).resolve()
+    for tag, lp in [("CNN", cnn_log), ("ResNet18", res_log)]:
+        if not lp.exists():
+            warnings.append(f"{tag} 训练日志不存在（训练耗时将显示 N/A）: {lp}")
 
     # ---- 产物目录 ----
     out_dir = (PROJECT_ROOT / args.output_dir).resolve()
@@ -123,13 +123,14 @@ def preflight(args: argparse.Namespace) -> dict | None:
     print("=" * 60)
     if class_counts:
         print(f"测试集: {data_dir}")
-        print(f"  类别数: {len(class_counts)} / 期望 {args.num_classes}")
+        print(f"  类别数: {len(class_counts)} / 清单 {len(class_names)}")
         for name, n in class_counts.items():
             print(f"  - {name}: {n} 张")
         print(f"  合计: {sum(class_counts.values())} 张")
     print(f"CNN 权重:      {cnn_wp}  {'OK' if cnn_wp.exists() else '缺失'}")
     print(f"ResNet18 权重: {res_wp}  {'OK' if res_wp.exists() else '缺失'}")
-    print(f"训练日志:      {train_log if train_log else '未提供（训练耗时将显示 N/A）'}")
+    print(f"训练日志:      CNN {cnn_log.name if cnn_log.exists() else '缺失'} / "
+          f"ResNet18 {res_log.name if res_log.exists() else '缺失'}")
     print(f"输出目录:      {out_dir}")
     for w in warnings:
         print(f"[警告] {w}")
@@ -141,13 +142,13 @@ def preflight(args: argparse.Namespace) -> dict | None:
 
     return {
         "data_dir": args.data_dir,
-        "num_classes": args.num_classes,
         "cnn_weights": args.cnn_weights,
         "resnet_weights": args.resnet_weights,
         "output_dir": args.output_dir,
         "batch_size": args.batch_size,
         "device": args.device,
-        "train_log": train_log,
+        "cnn_train_log": args.cnn_train_log,
+        "resnet_train_log": args.resnet_train_log,
     }
 
 
@@ -156,15 +157,14 @@ def run_eval(cfg: dict) -> int:
         sys.executable,
         str(EVAL_SCRIPT),
         "--data-dir", cfg["data_dir"],
-        "--num-classes", str(cfg["num_classes"]),
         "--cnn-weights", cfg["cnn_weights"],
         "--resnet-weights", cfg["resnet_weights"],
         "--output-dir", cfg["output_dir"],
         "--batch-size", str(cfg["batch_size"]),
         "--device", cfg["device"],
+        "--cnn-train-log", cfg["cnn_train_log"],
+        "--resnet-train-log", cfg["resnet_train_log"],
     ]
-    if cfg["train_log"]:
-        cmd += ["--train-log", str(cfg["train_log"])]
 
     print("\n" + "=" * 60)
     print("开始正式评测")
@@ -187,7 +187,8 @@ def report(cfg: dict) -> int:
     print("\n" + "=" * 60)
     print("评测结果摘要")
     print("=" * 60)
-    print(f"测试集: {summary['n_test']} 张 / {summary['num_classes']} 类 / 设备 {summary['device']}")
+    print(f"测试集: {summary['n_test']} 张 / {len(summary['class_names'])} 类 / "
+          f"输入 {summary.get('input_size', 96)} / 设备 {summary['device']}")
     print(f"CNN      : 参数量 {cnn['params']:,}  Acc {cnn['accuracy']:.4f}  "
           f"Macro-F1 {cnn['f1_macro']:.4f}  单张 {cnn['avg_ms_per_sample']:.2f} ms")
     print(f"ResNet18 : 参数量 {res['params']:,}  Acc {res['accuracy']:.4f}  "
