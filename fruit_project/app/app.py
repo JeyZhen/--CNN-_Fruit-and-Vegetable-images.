@@ -62,12 +62,28 @@ def load_models():
 
 @st.cache_resource
 def load_candidates():
-    """相似图检索候选库特征（CNN 特征空间），由 notebooks/build_candidates.py 预生成"""
+    """相似图检索候选库特征（CNN 特征空间），由 notebooks/build_candidates.py 预生成。
+
+    特征文件中的图片路径可能是其他机器上的绝对路径（如 D:\\...\\data\\candidates\\...），
+    本机不存在时按 data/candidates/ 之后的部分重新定位到当前项目。
+    """
     path = ROOT / "data" / "candidates" / "features_cnn.pkl"
-    if path.exists():
-        with open(path, "rb") as f:
-            return pickle.load(f)
-    return None
+    if not path.exists():
+        return None
+    with open(path, "rb") as f:
+        raw = pickle.load(f)
+
+    cand_dir = (ROOT / "data" / "candidates").resolve()
+    fixed = []
+    for item in raw:
+        img_path, feat = item[0], item[1]
+        p = Path(str(img_path))
+        if not p.exists():
+            parts = p.parts
+            rel = Path(*parts[parts.index("candidates") + 1:]) if "candidates" in parts else Path(p.name)
+            p = cand_dir / rel
+        fixed.append((p, feat))
+    return fixed
 
 
 predictors = load_models()

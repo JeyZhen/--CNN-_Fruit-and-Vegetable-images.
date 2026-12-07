@@ -1,0 +1,18 @@
+﻿文件,类别,中文名,类型,来源
+01_apple.jpg,apple,苹果,标准样本,0000.jpg
+02_banana.jpg,banana,香蕉,标准样本,0000.jpg
+03_bellpepper.jpg,bellpepper,彩椒,标准样本,0000.jpg
+04_carrot.jpg,carrot,胡萝卜,标准样本,0000.jpg
+05_cucumber.jpg,cucumber,黄瓜,标准样本,0000.jpg
+06_eggplant.jpg,eggplant,茄子,标准样本,0000.jpg
+07_grape.jpg,grape,葡萄,标准样本,0000.jpg
+08_kiwi.jpg,kiwi,猕猴桃,标准样本,0000.jpg
+09_lemon.jpg,lemon,柠檬,标准样本,0000.jpg
+10_mango.jpg,mango,芒果,标准样本,0000.jpg
+11_orange.jpg,orange,橙子,标准样本,0000.jpg
+12_pineapple.jpg,pineapple,菠萝,标准样本,0000.jpg
+13_pomegranate.jpg,pomegranate,石榴,标准样本,0000.jpg
+14_tomato.jpg,tomato,番茄,标准样本,0000.jpg
+15_watermelon.jpg,watermelon,西瓜,标准样本,0000.jpg
+16_blur_apple.jpg,apple,苹果（模糊）,难例·拒识演示,由 01_apple 人工模糊生成
+17_dark_banana.jpg,banana,香蕉（暗光）,难例·低置信度演示,由 02_banana 人工压暗生成
