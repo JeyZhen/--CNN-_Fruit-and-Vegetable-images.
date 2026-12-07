@@ -69,7 +69,7 @@ cd fruit_project
 pip install -r requirements.txt
 ```
 
-## 6. 数据集准备（成员 A 负责）
+## 6. 数据集准备
 
 > **为什么从白底数据切换到真实场景数据**：早期使用的 Fruits-360 为纯白背景、单目标、构图统一的“证件照”式数据，模型易依赖背景与色调等捷径特征，在网图和手机实拍图上泛化不足。因此切换为 Kaggle 真实场景果蔬数据集，训练/验证/测试均为自然背景照片，更贴近实际使用。详见 `docs/02_数据准备与预处理.md` 第 2.2 节。
 
@@ -137,7 +137,7 @@ streamlit run app/app.py
 - `models/custom_cnn_best.pth`
 - `models/resnet18_best.pth`
 
-> 模型权重文件未上传 GitHub。演示或评估前，需将组长提供的两个权重文件放入 `models/` 目录；也可以按照上述训练命令自行重新训练。
+> 模型权重文件未上传 GitHub。演示或评估前，需将两个权重文件放入 `models/` 目录；也可以按照上述训练命令自行重新训练。
 
 ## 8. 效果展示
 
@@ -164,18 +164,8 @@ streamlit run app/app.py
 
 ![双信号拒识状态](fruit_project/docs/screenshots/app_reject.png)
 
-【待补充：相似图检索结果截图】
 
-## 9. 项目成员与分工
-
-| 成员 | 负责内容 | 主要交付物 |
-|---|---|---|
-| 韦圳杰 | 总体方案与技术路线、CNN 实现与训练、应用集成、代码合并与运行环境、报告统稿、Demo 与 PPT、现场主汇报 | 总体流程图、CNN 代码与权重、应用集成代码、实验结果、报告统稿、Demo 视频、PPT |
-| 罗家梁 | 数据构建与预处理 | 15 类均衡数据集、数据划分清单、类别分布图、样本图、候选图库说明 |
-| 邓城森 | 迁移学习与模型对比 | ResNet18 微调代码与权重、模型对比表、两组混淆矩阵、分歧样本案例 |
-| 邓沿鑫 | 拒识分析、相似检索与测试文档 | 阈值曲线与关键点表、相似检索代码与案例、高置信错误案例、功能测试记录 |
-
-## 10. 参考来源与致谢
+## 9. 参考来源与致谢
 
 - 数据集：Kaggle **Fruits and Vegetables Image Recognition Dataset**
   - 原始数据集页面：[kritikseth/fruit-and-vegetable-image-recognition](https://www.kaggle.com/datasets/kritikseth/fruit-and-vegetable-image-recognition)，许可证 **CC0 1.0（Public Domain）**
