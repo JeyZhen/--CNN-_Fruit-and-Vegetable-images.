@@ -26,7 +26,7 @@
 
 ## 3. 技术方案
 
-- **数据集**：Kaggle 真实场景果蔬数据集（本地目录 `Fruits_Vegetables`），选取 11 类水果与 4 类蔬菜；训练/验证图片均为自然背景照片，更贴近网图与实拍场景
+- **数据集**：Kaggle 真实场景果蔬数据集 **Fruits and Vegetables Image Recognition Dataset**（[链接](https://www.kaggle.com/datasets/kritikseth/fruit-and-vegetable-image-recognition)，许可证 CC0 1.0，本地目录 `Fruits_Vegetables`），选取 11 类水果与 4 类蔬菜共 15 类；训练/验证/测试均为自然背景照片，更贴近网图与实拍场景
 - **模型**：
   - 模型 A：自定义轻量 CNN（3 个卷积块 + 256 维全连接层，取该层输出作为检索特征）
   - 模型 B：ResNet18 迁移学习（PyTorch 官方预训练权重，最后一层改为 15 类，使用 512 维特征检索）
@@ -69,9 +69,11 @@ pip install -r requirements.txt
 
 ## 6. 数据集准备（成员 A 负责）
 
+> **为什么从白底数据切换到真实场景数据**：早期使用的 Fruits-360 为纯白背景、单目标、构图统一的“证件照”式数据，模型易依赖背景与色调等捷径特征，在网图和手机实拍图上泛化不足。因此切换为 Kaggle 真实场景果蔬数据集，训练/验证/测试均为自然背景照片，更贴近实际使用。详见 `docs/02_数据准备与预处理.md` 第 2.2 节。
+
 ### 6.1 原始数据目录
 
-将真实场景果蔬数据解压到 `data/raw_new/`，保证目录结构为：
+从 Kaggle 下载 **Fruits and Vegetables Image Recognition Dataset**（https://www.kaggle.com/datasets/kritikseth/fruit-and-vegetable-image-recognition ，许可证 CC0 1.0），解压到 `data/raw_new/`，保证目录结构为：
 
 ```text
 data/raw_new/Fruits_Vegetables/
@@ -99,7 +101,7 @@ python notebooks/prepare_data_v2.py
 python notebooks/build_candidates.py
 ```
 
-每类约 67～68 张训练图、16～17 张验证图、10 张测试图、15 张候选图。精确统计见 `docs/data_split.csv`。测试集只用于最终评价，不参与训练、阈值调优和候选库构建。
+实际规模：**训练 1011 张、验证 255 张、测试 149 张、候选库 225 张，合计 1640 张**（预处理后统一 224×224 JPEG）。各类数量略有差异（训练集每类 54～79 张），精确统计见 `docs/data_split.csv`。测试集只用于最终评价，不参与训练、阈值调优和候选库构建。
 
 ## 7. 运行方法
 
@@ -146,6 +148,6 @@ streamlit run app/app.py
 
 ## 10. 参考来源与致谢
 
-- 数据集：真实场景果蔬图片（Kaggle `Fruits_Vegetables` 数据包）；原始图片不入库，原始链接与许可证信息由数据负责人补充
+- 数据集：Kaggle **Fruits and Vegetables Image Recognition Dataset**（https://www.kaggle.com/datasets/kritikseth/fruit-and-vegetable-image-recognition ），许可证 **CC0 1.0（Public Domain）**；原始图片不入库，仅共享预处理后的划分结果
 - 预训练模型：PyTorch 官方 torchvision 提供的 ResNet18 预训练权重，许可证见 torchvision 官方说明
 - 本组实际完成：真实场景数据筛选与划分、自定义 CNN 设计与训练、ResNet18 微调与对比、双信号拒识阈值实验、双模型相似图检索、Streamlit 应用开发与集成

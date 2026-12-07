@@ -1,19 +1,21 @@
 # 果蔬类别清单（成员 A 维护，全队共享契约）
 # 规则：行号（从 0 开始）= 类别标签 label。
 # 必须保持字母升序，与 torchvision.datasets.ImageFolder 的默认排序一致。
-# 任何人不得单独增删/重排此文件；变更需全队同步模型输出层与评测脚本。
-Apple Granny Smith
-Banana
-Blueberry
-Cherry 1
-Grape Blue
-Kiwi
-Lemon
-Mango
-Orange
-Peach
-Pear
-Pineapple
-Raspberry
-Strawberry
-Watermelon
+# 与 models/class_names.json 保持同步；任何人不得单独增删/重排此文件。
+# 数据集：Kaggle Fruits and Vegetables Image Recognition（真实场景，许可证 CC0 1.0）
+# 构成：11 类水果 + 4 类蔬菜（番茄按植物学归入水果）
+apple
+banana
+bellpepper
+carrot
+cucumber
+eggplant
+grape
+kiwi
+lemon
+mango
+orange
+pineapple
+pomegranate
+tomato
+watermelon

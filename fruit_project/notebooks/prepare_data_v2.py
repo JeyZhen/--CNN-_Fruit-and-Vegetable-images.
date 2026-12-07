@@ -99,10 +99,10 @@ def main():
         w.writeheader()
         w.writerows(split_rows)
 
-    # 更新 models/class_names.json（训练脚本读取）
+    # 更新 models/class_names.json（必须与 ImageFolder 的字母升序一致，否则推理标签错位）
     import json
     with open(ROOT / "models" / "class_names.json", "w", encoding="utf-8") as f:
-        json.dump([c[0] for c in CLASSES], f, ensure_ascii=False, indent=1)
+        json.dump(sorted(c[0] for c in CLASSES), f, ensure_ascii=False, indent=1)
 
     total = sum(r["train"] + r["val"] + r["test"] + r["candidates"] for r in split_rows)
     print(f"\n完成，共 {total} 张。类别清单 -> docs/class_map.csv，划分清单 -> docs/data_split.csv")
