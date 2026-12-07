@@ -164,7 +164,6 @@ streamlit run app/app.py
 
 ![双信号拒识状态](fruit_project/docs/screenshots/app_reject.png)
 
-【待补充：相似图检索结果截图】
 
 ## 9. 参考来源与致谢
 
