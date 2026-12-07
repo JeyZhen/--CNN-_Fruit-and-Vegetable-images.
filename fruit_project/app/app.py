@@ -5,7 +5,7 @@
 启动（在 fruit_project 目录下运行）：
     streamlit run app/app.py
 
-功能：图片上传、双模型对比（自定义 CNN / ResNet18）、Top-3 概率、
+功能：图片上传、双模型对比（CNN / ResNet18）、Top-3 概率、
      低置信度拒识（阈值滑块）、相似图检索（可开关）、类别列表展示。
 """
 import pickle
@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT))
 
 st.set_page_config(page_title="果蔬识别系统", page_icon="🍎", layout="wide")
 st.title("基于 CNN 的果蔬识别系统")
-st.caption("自定义 CNN / ResNet18 对比 · 低置信度拒识 · 相似图检索")
+st.caption("CNN / ResNet18 对比 · 低置信度拒识 · 相似图检索")
 
 # ---------- 侧边栏：参数 ----------
 # 各模型标定阈值（由 notebooks/threshold_sweep.py 实验得出，特征空间尺度不同需分开标定）
@@ -93,7 +93,7 @@ if uploaded:
                 else:
                     ct, st_ = threshold, sim_threshold
                 result = predictor.predict(image, threshold=ct, sim_threshold=st_)
-                title = "自定义 CNN" if name == "cnn" else "ResNet18"
+                title = "CNN" if name == "cnn" else "ResNet18"
                 with col:
                     st.subheader(title)
                     if result["accepted"]:
