@@ -1,6 +1,6 @@
 # 从真实场景果蔬数据集（Kaggle Fruits_Vegetables）构建 15 类数据集
 #
-# 数据源：data/raw_new/Fruits_Vegetables/{train,test}/<class>/（真实场景图片）
+# 数据源：data/raw/Fruits_Vegetables/{train,test}/<class>/（真实场景图片）
 #   - 每类 train 仅 70~100 张、test 仅 10 张 → val 从 train 中划分，test 保持不变
 #   - 类别文件夹名统一为小写无空格（bell pepper → bellpepper 等）
 #
@@ -16,7 +16,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "data" / "raw_new" / "Fruits_Vegetables"
+SRC = ROOT / "data" / "raw" / "Fruits_Vegetables"
 
 # 目标 15 类：(输出文件夹名, 源文件夹名, 中文名)
 CLASSES = [
@@ -52,7 +52,7 @@ def list_imgs(d: Path):
 
 def main():
     if not SRC.exists():
-        sys.exit(f"源数据不存在: {SRC}（先解压 archive.zip 到 data/raw_new/）")
+        sys.exit(f"源数据不存在: {SRC}（先解压 archive.zip 到 data/raw/）")
 
     # 清空旧数据集（Fruits-360 版）
     for split in ("train", "val", "test", "candidates"):
